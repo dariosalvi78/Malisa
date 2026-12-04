@@ -12,10 +12,16 @@
 
     <main>
         <article>
-            <h3 id="mainText"></h3>
-            <p id="subText"></p>
 
             <section>
+                <h4>Phone sensors:</h4>
+                <input type="checkbox" id="orientationCheck" style="width: 30px; height: 30px;">Orientation</input>
+                <input type="checkbox" id="motionCheck" style="width: 30px; height: 30px;">Motion</input>
+                <input type="checkbox" id="locationCheck" style="width: 30px; height: 30px;">Location</input>
+            </section>
+
+            <section>
+                <h4>BLE sensors:</h4>
                 <p id="hrText"></p>
                 <button id="connectHRBtn">Connect Heart Rate sensor</button>
                 <p id="rscText"></p>
@@ -30,6 +36,19 @@
                         <input type="text" id="testNameInput" name="testNameInput" value="">
                     </label>
                 </p>
+            </section>
+
+            <section>
+                <h4>Label</h4>
+                <label>Label:
+                    <input type="text" id="labelInput" name="labelInput" value="">
+                </label>
+                <button id="labelBtn">Add label</button>
+            </section>
+
+            <section>
+                <h3 id="mainText"></h3>
+                <p id="subText"></p>
                 <button id="startBtn">Start</button>
             </section>
 

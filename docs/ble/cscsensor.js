@@ -1,10 +1,10 @@
-import { BleDevice } from "./bledevice.js"
+import { BLEDevice } from "./bledevice.js"
 
 /**
  * Cycling speed and cadence BLE sensor implementation.
  * See https://www.bluetooth.com/specifications/specs/cycling-speed-and-cadence-service-1-0/
  */
-export class CyclingSpeedCadenceSensor extends BleDevice {
+export class CyclingSpeedCadenceSensor extends BLEDevice {
 
     /**
     * @typedef {Object} CSCMeasurement - cycling speed and cadence measurement object

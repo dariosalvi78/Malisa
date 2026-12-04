@@ -1,10 +1,10 @@
-import { BleDevice } from "./bledevice.js"
+import { BLEDevice } from "./bledevice.js"
 
 /**
  * Heart rate monitor BLE device implementation.
  * Adapted from https://github.com/WebBluetoothCG/demos/blob/gh-pages/heart-rate-sensor/heartRateSensor.js
  */
-export class HeartRateSensor extends BleDevice {
+export class HeartRateSensor extends BLEDevice {
     /**
     * @typedef {Object} HRMeasurement - heart rate measurement object
     * @property {number} heartRate - heart rate in bpm

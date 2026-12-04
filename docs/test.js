@@ -6,6 +6,9 @@ import { HeartRateSensor } from './ble/heartratesensor.js'
 import { RunningSpeedCadenceSensor } from './ble/rscsensor.js'
 import { CyclingSpeedCadenceSensor } from './ble/cscsensor.js'
 
+const orientationCheck = document.getElementById('orientationCheck')
+const motionCheck = document.getElementById('motionCheck')
+const locationCheck = document.getElementById('locationCheck')
 const connectRSCBtn = document.getElementById('connectRSCBtn')
 const connectCSCBtn = document.getElementById('connectCSCBtn')
 const connectHRBtn = document.getElementById('connectHRBtn')
@@ -16,6 +19,8 @@ const hrText = document.getElementById('hrText')
 const rscText = document.getElementById('rscText')
 const cscText = document.getElementById('cscText')
 const testNameInput = document.getElementById('testNameInput')
+const labelBtn = document.getElementById('labelBtn')
+const labelInput = document.getElementById('labelInput')
 
 
 // object containing the data of the test
@@ -30,7 +35,8 @@ const initData = function () {
         heartRate: [],
         runningCadence: [],
         cyclingCadence: [],
-        geolocation: []
+        geolocation: [],
+        labels: []
     }
 }
 
@@ -132,9 +138,9 @@ let wakeLock = null
 let doTest = async function () {
     if (!testRunning) {
         try {
-            await motion.requestPermission()
-            await orientation.requestPermission()
-            await geolocation.requestPermission()
+            if (orientationCheck.checked) await orientation.requestPermission()
+            if (motionCheck.checked) await motion.requestPermission()
+            if (locationCheck.checked) await geolocation.requestPermission()
         } catch (err) {
             console.error(err)
             mainText.textContent = 'ERROR'
@@ -162,15 +168,21 @@ let doTest = async function () {
         firstCSCrevolutions = -1
 
         // start acquiring IMU signals
-        motion.startNotifications((data) => {
-            testData.motion.push(data)
-        })
-        orientation.startNotifications((data) => {
-            testData.orientation.push(data)
-        })
-        geolocation.startNotifications(1000, (data) => {
-            testData.geolocation.push(data)
-        })
+        if (motionCheck.checked) {
+            motion.startNotifications((data) => {
+                testData.motion.push(data)
+            })
+        }
+        if (orientationCheck.checked) {
+            orientation.startNotifications((data) => {
+                testData.orientation.push(data)
+            })
+        }
+        if (locationCheck.checked) {
+            geolocation.startNotifications(1000, (data) => {
+                testData.geolocation.push(data)
+            })
+        }
 
         mainText.textContent = 'Test started!'
         startButton.textContent = 'Stop'
@@ -214,6 +226,18 @@ let doTest = async function () {
     }
 }
 
+let addLabel = function () {
+    if (testRunning) {
+        let label = labelInput.value
+        let ts = new Date()
+        testData.labels.push({
+            label: label,
+            ts: ts,
+            msFromStart: ts.getTime() - testData.startTs.getTime()
+        })
+    }
+}
+
 
 
 // detect file saving capability
@@ -233,17 +257,19 @@ if ((typeof navigator.share !== 'function') || !navigator.canShare({
 
 // detect motion availability
 if (!motion.isAvailable()) {
-    subText.textContent = 'Motion sensor not available'
-    startButton.style.visibility = 'hidden'
-    startButton.disabled = true
+    motionCheck.disabled = true
 }
 
 // detect orientation availability
 if (!orientation.isAvailable()) {
-    subText.textContent = 'Orientation sensor not available'
-    startButton.style.visibility = 'hidden'
-    startButton.disabled = true
+    orientationCheck.disabled = true
+}
+
+// detect location availability
+if (!geolocation.isAvailable()) {
+    locationCheck.disabled = true
 }
 
 
 startButton.addEventListener('click', doTest)
+labelBtn.addEventListener('click', addLabel)

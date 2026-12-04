@@ -1,10 +1,10 @@
-import { BleDevice } from "./bledevice.js"
+import { BLEDevice } from "./bledevice.js"
 
 /**
  * Running speed and cadence BLE sensor implementation.
  * Adapted from https://github.com/WebBluetoothCG/demos/blob/gh-pages/heart-rate-sensor/heartRateSensor.js
  */
-export class RunningSpeedCadenceSensor extends BleDevice {
+export class RunningSpeedCadenceSensor extends BLEDevice {
 
     /**
     * @typedef {Object} RSCMeasurement - running speend and cadence measurement object
