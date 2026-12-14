@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="https://cdn.rawgit.com/kimeiga/bahunya/css/bahunya-0.1.1.css" />
     <style>
-        #ecgCanvas {
+        #ecgCanvas, #ppgCanvas {
             display: block;
             width: 100%;
             height: 220px;
@@ -27,6 +27,13 @@
             <p id="subText"></p>
 
             <section>
+                <label>Device
+                    <select id="deviceModelIn">
+                        <option value="2025" selected>2025E / J2113 (watch)</option>
+                        <option value="V8">V8 (bracelet)</option>
+                    </select>
+                </label>
+                <br>
                 <button id="connectJSBtn">Connect</button>
                 <p id="connectionText"></p>
             </section>
@@ -51,7 +58,6 @@
                 <button id="deviceSetTimeBtn">Set time</button>
                 <button id="getUserProfileBtn">Get user profile</button>
                 <button id="setUserProfileBtn">Set user profile</button>
-                <button id="setAutoModeBtn">Set auto mode</button>
                 <div id="userProfileFields">
                     <label>Gender
                         <select id="profileGenderIn">
@@ -63,6 +69,40 @@
                     <label>Height (cm) <input type="number" id="profileHeightIn" min="1" max="255" step="1" value="178" /></label>
                     <label>Weight (kg) <input type="number" id="profileWeightIn" min="1" max="255" step="1" value="85" /></label>
                     <label>Stride length (cm) <input type="number" id="profileStrideIn" min="1" max="255" step="1" value="70" /></label>
+                </div>
+                <h5>Automatic measurements</h5>
+                <button id="getAutoModeBtn">Get auto mode</button>
+                <button id="setAutoModeBtn">Set auto mode</button>
+                <div id="autoModeFields">
+                    <label>Type
+                        <select id="autoTypeIn">
+                            <option value="all" selected>All (HR, SpO2, temperature, HRV)</option>
+                            <option value="1">Heart rate</option>
+                            <option value="2">SpO2</option>
+                            <option value="3">Temperature</option>
+                            <option value="4">HRV</option>
+                        </select>
+                    </label>
+                    <label>Mode
+                        <select id="autoModeIn">
+                            <option value="2" selected>Every N minutes</option>
+                            <option value="1">Continuous</option>
+                            <option value="0">Off</option>
+                        </select>
+                    </label>
+                    <label>Interval (min) <input type="number" id="autoIntervalIn" min="1" max="60" step="1" value="5" /></label>
+                    <label>From <input type="time" id="autoStartIn" value="00:00" /></label>
+                    <label>To <input type="time" id="autoStopIn" value="23:59" /></label>
+                    <div id="autoWeekDaysIn">
+                        Days:
+                        <label><input type="checkbox" data-day="monday" checked /> Mon</label>
+                        <label><input type="checkbox" data-day="tuesday" checked /> Tue</label>
+                        <label><input type="checkbox" data-day="wednesday" checked /> Wed</label>
+                        <label><input type="checkbox" data-day="thursday" checked /> Thu</label>
+                        <label><input type="checkbox" data-day="friday" checked /> Fri</label>
+                        <label><input type="checkbox" data-day="saturday" checked /> Sat</label>
+                        <label><input type="checkbox" data-day="sunday" checked /> Sun</label>
+                    </div>
                 </div>
                 <p id="configurationText"></p>
             </section>
@@ -97,6 +137,16 @@
                 <br>
                 <button id="getSleepHistoryBtn">Get Sleep history</button>
                 <button style="background-color: #ec7e66;" id="deleteSleepHistoryBtn">Delete sleep history</button>
+                <br>
+                <span id="detailedSleepSection">
+                    <button id="getDetailedSleepHistoryBtn">Get detailed sleep history (V8)</button>
+                    <button style="background-color: #ec7e66;" id="deleteDetailedSleepHistoryBtn">Delete detailed sleep history (V8)</button>
+                </span>
+                <br>
+                <span id="ppiSection">
+                    <button id="getPPIHistoryBtn">Get PPI history (V8)</button>
+                    <button style="background-color: #ec7e66;" id="deletePPIHistoryBtn">Delete PPI history (V8)</button>
+                </span>
                 
                 <br>
                 <button style="background-color: #f44336;" id="clearDataBtn">Clear all data</button>
@@ -104,7 +154,7 @@
                 <p id="storedDataText"></p>
             </section>
 
-            <section>
+            <section id="measureSection">
                 <h4>On-demand measurement</h4>
                 <p>The watch runs the measurement by itself and sends back the values about once per second, until stopped. Only the latest values are shown (– = not available yet).</p>
                 <select id="measureTypeIn" style="width: auto;">
@@ -112,19 +162,22 @@
                     <option value="2">Heart rate</option>
                     <option value="1">HRV</option>
                 </select>
+                <label>Duration (s, V8 only, &gt; 30)
+                    <input type="number" id="measureDurationIn" min="1" max="65535" step="1" value="60" style="width: 7em;" />
+                </label>
                 <button id="startMeasureBtn">Start measurement</button>
                 <button style="background-color: #ec7e66;" id="stopMeasureBtn" disabled>Stop measurement</button>
                 <p id="measureStatusText">Not measuring</p>
                 <p id="measureValuesText"></p>
             </section>
 
-            <section>
+            <section id="ecgSection">
                 <h4>Live ECG</h4>
                 <p>Start the measurement and touch the electrode. Samples are stored and exported as sent by the watch; filter and invert only affect the plot.</p>
                 <button id="startECGBtn">Start ECG</button>
                 <button style="background-color: #ec7e66;" id="stopECGBtn" disabled>Stop ECG</button>
                 <label>Duration (s, experimental):
-                    <input type="number" id="ecgDurationIn" min="1" max="65535" step="1" placeholder="watch default" style="width: 9em;" />
+                    <input type="number" id="ecgDurationIn" min="1" max="65535" step="1" placeholder="device default" style="width: 9em;" />
                 </label>
                 <label><input type="checkbox" id="filterECGIn" checked /> filter 0.5 Hz –</label>
                 <select id="lowpassECGIn" style="width: auto;">
@@ -139,17 +192,84 @@
                 <canvas id="ecgCanvas"></canvas>
             </section>
 
+            <section id="ppgSection">
+                <h4>Live PPG</h4>
+                <p>V8 only: raw PPG collected by the bracelet's blood glucose test. Keep the bracelet still on the wrist. Samples are stored and exported as sent by the bracelet; filter and invert only affect the plot.</p>
+                <button id="startPPGBtn">Start PPG</button>
+                <button style="background-color: #ec7e66;" id="stopPPGBtn" disabled>Stop PPG</button>
+                <label>Duration (s):
+                    <input type="number" id="ppgDurationIn" min="1" max="3600" step="1" placeholder="300" style="width: 7em;" />
+                </label>
+                <label><input type="checkbox" id="filterPPGIn" checked /> filter 0.5 – 5 Hz</label>
+                <label><input type="checkbox" id="invertPPGIn" checked /> invert</label>
+                <p id="ppgStatusText">Not streaming</p>
+                <p id="ppgInfoText"></p>
+                <canvas id="ppgCanvas"></canvas>
+            </section>
+
         </article>
     </main>
 
-    <script type="module" src="ble/JStyle2025.js"></script>
     <script type="module">
 
         import { JStyle2025 } from './ble/JStyle2025.js'
+        import { JStyleV8 } from './ble/JStyleV8.js'
 
         const connectJSBtn = document.getElementById('connectJSBtn')
+        const deviceModelIn = document.getElementById('deviceModelIn')
+
+        // driver class and Bluetooth name prefix of each model
+        // (the scan also lists any device offering the JStyle service, whatever its name)
+        const DEVICE_MODELS = {
+            '2025': { driver: JStyle2025, namePrefix: 'J2' }, // 2025E and J2113 use the same protocol
+            'V8': { driver: JStyleV8, namePrefix: 'JCV8' }
+        }
 
         let device
+
+        // sections shown only when the driver implements them
+        function updateFeatureSections () {
+            const sections = {
+                measureSection: (d) => typeof d.startMeasurement === 'function',
+                ecgSection: (d) => typeof d.startECGStream === 'function',
+                detailedSleepSection: (d) => typeof d.getDetailedSleepHistory === 'function',
+                ppiSection: (d) => typeof d.getPPIHistory === 'function',
+                ppgSection: (d) => typeof d.startPPGStream === 'function'
+            }
+            for (const [id, supported] of Object.entries(sections)) {
+                const ok = !device || supported(device)
+                const section = document.getElementById(id)
+                section.style.opacity = ok ? '' : '0.4'
+                section.querySelectorAll('button, select, input').forEach((el) => {
+                    if (!ok && !el.dataset.featureDisabled) {
+                        // remember the state, to restore it when a supported device connects
+                        el.dataset.featureDisabled = el.disabled ? 'was-disabled' : 'was-enabled'
+                        el.disabled = true
+                    } else if (ok && el.dataset.featureDisabled) {
+                        el.disabled = el.dataset.featureDisabled === 'was-disabled'
+                        delete el.dataset.featureDisabled
+                    }
+                })
+                section.title = ok ? '' : 'Not available for this device model yet'
+            }
+            updateMeasureTypes()
+        }
+
+        // measurement types not listed in the driver's MEASUREMENT_TYPES (e.g. HRV on the V8) cannot be selected
+        function updateMeasureTypes () {
+            const select = document.getElementById('measureTypeIn')
+            const types = device && device.constructor.MEASUREMENT_TYPES
+            const supported = types ? Object.values(types) : null
+            for (const option of select.options) {
+                const ok = !supported || supported.includes(parseInt(option.value, 10))
+                option.disabled = !ok
+                option.title = ok ? '' : 'Not supported by this device model'
+            }
+            if (select.selectedOptions[0] && select.selectedOptions[0].disabled) {
+                const first = [...select.options].find((o) => !o.disabled)
+                if (first) select.value = first.value
+            }
+        }
 
         const downloadBtn = document.getElementById('downloadBtn')
         let collectedData = {}
@@ -167,8 +287,8 @@
 
             if (!device || !device.isConnected()) {
                 connectionText.textContent = "Finding device."
-
-                let jstyle = await JStyle2025.findjStyleByName('J2113')
+                const model = DEVICE_MODELS[deviceModelIn.value]
+                let jstyle = await model.driver.findjStyleByName(model.namePrefix)
                 if (!jstyle) {
                     connectionText.textContent = "No JStyle selected or found."
                     return
@@ -180,19 +300,24 @@
                 await device.connect(()=> {
                     // disconnected callback
                     if (ecgStreaming) endECG('Disconnected')
+                    if (ppgStreaming) endPPG('Disconnected')
                     if (measureType) endMeasurement('Disconnected')
                     connectJSBtn.textContent = "Connect"
                     connectionText.textContent = "Disconnected from device"
                     device = null
+                    deviceModelIn.disabled = false
                 })
                 if (device.isConnected()) {
                     connectionText.textContent = "Connected to device"
                     connectJSBtn.textContent = "Disconnect"
+                    deviceModelIn.disabled = true
+                    updateFeatureSections()
                 }
             } else {
                 device.disconnect()
                 connectJSBtn.textContent = "Connect"
                 device = null
+                deviceModelIn.disabled = false
             }
         })
 
@@ -227,7 +352,9 @@
         batteryBtn.addEventListener('click', async () => {
             let batt = await device.getBatteryLevel()
             collectedData = batt
-            informationText.textContent = "Battery level: " + batt
+            informationText.textContent = "Battery level: " + batt.level + " %" +
+                (batt.chargingState !== undefined ? ", charging state: " + batt.chargingState : "") +
+                (batt.voltage !== undefined ? ", voltage: " + batt.voltage : "")
         })
 
         // ---------------- Configuration ----------------
@@ -304,22 +431,85 @@
             configurationText.textContent = "Use profile set: " + JSON.stringify(up)
         })
 
+        // ---------------- Automatic measurements ----------------
+
+        const getAutoModeBtn = document.getElementById('getAutoModeBtn')
+        const autoTypeIn = document.getElementById('autoTypeIn')
+        const autoModeIn = document.getElementById('autoModeIn')
+        const autoIntervalIn = document.getElementById('autoIntervalIn')
+        const autoStartIn = document.getElementById('autoStartIn')
+        const autoStopIn = document.getElementById('autoStopIn')
+        const autoDayIns = document.querySelectorAll('#autoWeekDaysIn input[data-day]')
+        const AUTO_TYPE_NAMES = { 1: 'HR', 2: 'SpO2', 3: 'temperature', 4: 'HRV' }
+        const AUTO_MODE_NAMES = { 0: 'off', 1: 'continuous', 2: 'every N minutes' }
+
+        // types selected in the dropdown, as numbers
+        function selectedAutoTypes () {
+            return autoTypeIn.value === 'all' ? [1, 2, 3, 4] : [parseInt(autoTypeIn.value, 10)]
+        }
+
+        function describeAutoMode (type, am) {
+            const days = Object.keys(am.weekDays).filter(d => am.weekDays[d]).map(d => d.slice(0, 3)).join(' ')
+            const pad = n => String(n).padStart(2, '0')
+            return 'Auto ' + AUTO_TYPE_NAMES[type] + ': ' + (AUTO_MODE_NAMES[am.enabled] ?? ('mode ' + am.enabled)) +
+                (am.enabled === 2 ? ' (' + am.intervalMinutes + ' min)' : '') +
+                ', ' + pad(am.startHour) + ':' + pad(am.startMinutes) + '-' + pad(am.stopHour) + ':' + pad(am.stopMinutes) +
+                ', days: ' + (days || 'none')
+        }
+
+        // shows the read settings in the text and, if only one type was read, also fills the fields with them
+        function showAutoModes (results) {
+            collectedData = results
+            configurationText.innerHTML = results.map(r => describeAutoMode(r.type, r.autoMode)).join('<br/>')
+            if (results.length === 1) {
+                const am = results[0].autoMode
+                const pad = n => String(n).padStart(2, '0')
+                if (AUTO_MODE_NAMES[am.enabled] !== undefined) autoModeIn.value = String(am.enabled)
+                if (am.intervalMinutes >= 1) autoIntervalIn.value = am.intervalMinutes
+                autoStartIn.value = pad(am.startHour) + ':' + pad(am.startMinutes)
+                autoStopIn.value = pad(am.stopHour) + ':' + pad(am.stopMinutes)
+                autoDayIns.forEach(cb => { cb.checked = !!am.weekDays[cb.dataset.day] })
+            }
+        }
+
+        async function readAutoModes (types) {
+            const results = []
+            for (const type of types) {
+                results.push({ type, autoMode: await device.getAutoMode(type) })
+            }
+            return results
+        }
+
+        getAutoModeBtn.addEventListener('click', async () => {
+            showAutoModes(await readAutoModes(selectedAutoTypes()))
+        })
+
         setAutoModeBtn.addEventListener('click', async () => {
-            await device.setAutoMode(0, 0, 23, 59, 5, 1) // Enable auto HR every 5 minutes
-            const autoHR = await device.getAutoMode(1)
-            configurationText.textContent = "Auto HR enabled: " + JSON.stringify(autoHR)
+            const mode = parseInt(autoModeIn.value, 10)
+            const interval = Number(autoIntervalIn.value)
+            if (mode === 2 && !(Number.isInteger(interval) && interval >= 1 && interval <= 60)) {
+                configurationText.textContent = 'Auto mode not set: the interval must be a whole number between 1 and 60 minutes'
+                return
+            }
+            if (!autoStartIn.value || !autoStopIn.value) {
+                configurationText.textContent = 'Auto mode not set: start and stop times are required'
+                return
+            }
+            const [startHour, startMinute] = autoStartIn.value.split(':').map(Number)
+            const [stopHour, stopMinute] = autoStopIn.value.split(':').map(Number)
+            const weekDays = {}
+            autoDayIns.forEach(cb => { weekDays[cb.dataset.day] = cb.checked ? 1 : 0 })
 
-            await device.setAutoMode(0, 0, 23, 59, 5, 2) // Enable auto SPO2 every 5 minutes
-            const autoSPO2 = await device.getAutoMode(2)
-            configurationText.textContent += "Auto SPO2 enabled: " + JSON.stringify(autoSPO2)
-
-            await device.setAutoMode(0, 0, 23, 59, 5, 3) // Enable auto temperature every 5 minutes
-            const autoTemp = await device.getAutoMode(3)
-            configurationText.textContent += "Auto temperature enabled: " + JSON.stringify(autoTemp)
-
-            await device.setAutoMode(0, 0, 23, 59, 5, 4) // Enable auto HRV every 5 minutes
-            const autoHRV = await device.getAutoMode(4)
-            configurationText.textContent += "Auto HRV enabled: " + JSON.stringify(autoHRV)
+            const types = selectedAutoTypes()
+            try {
+                for (const type of types) {
+                    await device.setAutoMode(startHour, startMinute, stopHour, stopMinute, (Number.isInteger(interval) && interval >= 1 && interval <= 60) ? interval : 15, type, mode, weekDays)
+                }
+                // read back what the device stored
+                showAutoModes(await readAutoModes(types))
+            } catch (err) {
+                configurationText.textContent = 'Auto mode not set: ' + err.message
+            }
         })
 
         // ---------------- Stored data ----------------
@@ -466,6 +656,39 @@
         })
 
 
+        const getDetailedSleepHistoryBtn = document.getElementById('getDetailedSleepHistoryBtn')
+        const deleteDetailedSleepHistoryBtn = document.getElementById('deleteDetailedSleepHistoryBtn')
+
+        getDetailedSleepHistoryBtn.addEventListener('click', async () => {
+            let fromDate = fromDateIn.valueAsDate
+            let history = await device.getDetailedSleepHistory(fromDate)
+            collectedData = history
+            storedDataText.textContent = "Detailed sleep history: " + JSON.stringify(history)
+        })
+
+        deleteDetailedSleepHistoryBtn.addEventListener('click', async () => {
+            let fromDate = fromDateIn.valueAsDate
+            await device.deleteDetailedSleepHistory(fromDate)
+            storedDataText.textContent = "Detailed sleep history deleted" + (fromDate ? " from: " + fromDate.toISOString() : "")
+        })
+
+        const getPPIHistoryBtn = document.getElementById('getPPIHistoryBtn')
+        const deletePPIHistoryBtn = document.getElementById('deletePPIHistoryBtn')
+
+        getPPIHistoryBtn.addEventListener('click', async () => {
+            let fromDate = fromDateIn.valueAsDate
+            let history = await device.getPPIHistory(fromDate)
+            collectedData = history
+            storedDataText.textContent = "PPI history: " + JSON.stringify(history)
+        })
+
+        deletePPIHistoryBtn.addEventListener('click', async () => {
+            let fromDate = fromDateIn.valueAsDate
+            await device.deletePPIHistory(fromDate)
+            storedDataText.textContent = "PPI history deleted" + (fromDate ? " from: " + fromDate.toISOString() : "")
+        })
+
+
         // ---------------- On-demand measurement ----------------
 
         const measureTypeIn = document.getElementById('measureTypeIn')
@@ -474,23 +697,30 @@
         const measureStatusText = document.getElementById('measureStatusText')
         const measureValuesText = document.getElementById('measureValuesText')
         const MEASURE_NAMES = { 1: 'HRV', 2: 'HR', 3: 'SpO2' }
+        const measureDurationIn = document.getElementById('measureDurationIn')
         let measureType = null
         let measurePackets = 0
+        // latest non-zero values: on the V8 they come from two kinds of packets (0x28 and real-time 0x09)
+        let measureLatest = {}
 
         async function showMeasurement (data) {
             if (!measureType) return
             collectedData.push(data)
 
             measurePackets++
+            for (const k of ['hr', 'spo2', 'hrv', 'stress', 'highBP', 'lowBP']) {
+                if (data[k]) measureLatest[k] = data[k]
+            }
+            const d = measureLatest
             const v = (x, unit = '') => (x ? x + unit : '–')
             // only show what the selected measurement updates: HRV, stress and BP are left over
             // from the last HRV measurement in the HR and SpO2 packets
-            const parts = ['HR: ' + v(data.hr, ' bpm')]
-            if (data.type === 3) parts.push('SpO2: ' + v(data.spo2, ' %'))
+            const parts = ['HR: ' + v(d.hr, ' bpm')]
+            if (data.type === 3) parts.push('SpO2: ' + v(d.spo2, ' %'))
             if (data.type === 1) {
-                parts.push('HRV: ' + v(data.hrv))
-                parts.push('Stress: ' + v(data.stress))
-                parts.push('BP: ' + (data.highBP ? data.highBP + '/' + data.lowBP + ' mmHg' : '–'))
+                parts.push('HRV: ' + v(d.hrv))
+                parts.push('Stress: ' + v(d.stress))
+                parts.push('BP: ' + (d.highBP ? d.highBP + '/' + d.lowBP + ' mmHg' : '–'))
             }
             measureValuesText.textContent = parts.join(' | ') +
                 '  (updated ' + new Date().toLocaleTimeString() + ', ' + measurePackets + ' packets)'
@@ -508,6 +738,7 @@
             measureType = null
             startMeasureBtn.disabled = false
             measureTypeIn.disabled = false
+            measureDurationIn.disabled = false
             stopMeasureBtn.disabled = true
             measureStatusText.textContent = message
         }
@@ -519,13 +750,20 @@
             }
             const type = parseInt(measureTypeIn.value, 10)
             measurePackets = 0
+            const durationSec = measureDurationIn.value ? parseInt(measureDurationIn.value, 10) : undefined
+            measureLatest = {}
             measureValuesText.textContent = 'Waiting for the first values…'
             startMeasureBtn.disabled = true
             measureTypeIn.disabled = true
+            measureDurationIn.disabled = true
             measureType = type
             try {
                 collectedData = []
-                await device.startMeasurement(type, showMeasurement)
+                // the third argument is only used by the V8 driver
+                await device.startMeasurement(type, showMeasurement, {
+                    durationSec,
+                    onEnd: () => endMeasurement('Measurement ended (duration elapsed)')
+                })
                 stopMeasureBtn.disabled = false
                 measureStatusText.textContent = 'Measuring ' + MEASURE_NAMES[type] + '… keep the watch still on the wrist'
             } catch (err) {
@@ -554,16 +792,18 @@
         const ecgInfoText = document.getElementById('ecgInfoText')
         const ecgCanvas = document.getElementById('ecgCanvas')
 
-        const ECG_FS = JStyle2025.ECG_SAMPLE_RATE
+        // sampling rate of the connected device's driver, set when the ECG starts
+        let ECG_FS = JStyle2025.ECG_SAMPLE_RATE
         const ECG_WINDOW_SEC = 5
 
         // display-only filter: 1st order high-pass 0.5 Hz (baseline wander) followed by a
         // 2nd order Butterworth low-pass (biquad, RBJ cookbook) with selectable cutoff
         const HP_RC = 1 / (2 * Math.PI * 0.5)
-        const HP_A = HP_RC / (HP_RC + 1 / ECG_FS)
 
-        function makeECGFilter (lpCutoffHz) {
-            const w0 = 2 * Math.PI * lpCutoffHz / ECG_FS
+        // also used for the PPG, with its own sampling rate
+        function makeDisplayFilter (lpCutoffHz, fs = ECG_FS) {
+            const HP_A = HP_RC / (HP_RC + 1 / fs)
+            const w0 = 2 * Math.PI * lpCutoffHz / fs
             const alpha = Math.sin(w0) / (2 * Math.SQRT1_2) // Q = 1/sqrt(2)
             const cosw0 = Math.cos(w0)
             const a0 = 1 + alpha
@@ -600,9 +840,12 @@
                 raw: [], // samples as sent by the watch
                 filtered: [], // display only
                 times: [], // packet arrival time (ms since start) for each sample
-                filter: makeECGFilter(parseFloat(lowpassECGIn.value)),
+                filter: makeDisplayFilter(parseFloat(lowpassECGIn.value)),
                 rate: 0,
-                rateCheck: { t: 0, n: 0 },
+                // arrival of the first and last packet, to average the rate over the whole recording
+                // (samples come in packets, e.g. 80 per packet on the V8, so a 1 s window jumps by whole packets)
+                firstPacket: null, // { t, n } time and number of samples of the first packet
+                lastPacketT: 0,
                 hr: null,
                 status: null
             }
@@ -611,12 +854,14 @@
 
         // re-filters the whole recording, e.g. when the cutoff changes
         function refilterECG () {
-            ecg.filter = makeECGFilter(parseFloat(lowpassECGIn.value))
+            ecg.filter = makeDisplayFilter(parseFloat(lowpassECGIn.value))
             ecg.filtered = ecg.raw.map(ecg.filter)
         }
 
         function addECGSamples (samples) {
             const t = performance.now() - ecgStart
+            if (!ecg.firstPacket) ecg.firstPacket = { t, n: samples.length }
+            ecg.lastPacketT = t
             for (const x of samples) {
                 ecg.raw.push(x)
                 ecg.filtered.push(ecg.filter(x))
@@ -632,14 +877,12 @@
         }
 
         function updateECGInfo () {
-            const now = performance.now() - ecgStart
-            // the rate is only updated while streaming, so that the last value stays visible after stop
-            if (ecgStreaming && now - ecg.rateCheck.t >= 1000) {
-                ecg.rate = (ecg.raw.length - ecg.rateCheck.n) * 1000 / (now - ecg.rateCheck.t)
-                ecg.rateCheck = { t: now, n: ecg.raw.length }
+            // average rate: samples received after the first packet / time between first and last packet
+            if (ecg.firstPacket && ecg.lastPacketT - ecg.firstPacket.t >= 1000) {
+                ecg.rate = (ecg.raw.length - ecg.firstPacket.n) * 1000 / (ecg.lastPacketT - ecg.firstPacket.t)
             }
-            let text = ecg.raw.length + ' samples (' + (ecg.raw.length / ECG_FS).toFixed(1) + ' s) · ' + ecg.rate.toFixed(0) + ' Hz'
-            if (ecg.hr) text += ' · HR: ' + ecg.hr.hr + ' · HRV: ' + ecg.hr.hrv + ' · quality: ' + ecg.hr.quality
+            let text = ecg.raw.length + ' samples (' + (ecg.raw.length / ECG_FS).toFixed(1) + ' s at ' + ECG_FS + ' Hz) · measured ' + ecg.rate.toFixed(1) + ' Hz (average)'
+            if (ecg.hr) text += ' · HR: ' + ecg.hr.hr + ' · HRV: ' + ecg.hr.hrv + (ecg.hr.quality !== undefined ? ' · quality: ' + ecg.hr.quality : '')
             if (ecg.status) {
                 text += ' · watch status: ' + ecg.status.status
                 if (ecg.status.result) text += ' · results: ' + JSON.stringify(ecg.status.result)
@@ -648,35 +891,39 @@
         }
 
         function drawECG () {
+            drawTrace(ecgCanvas, filterECGIn.checked ? ecg.filtered : ecg.raw, ECG_FS, ECG_WINDOW_SEC, invertECGIn.checked, '#d32f2f')
+        }
+
+        // draws the last windowSec seconds of data on a canvas, with a 1 s grid and autoscale (ECG and PPG)
+        function drawTrace (canvas, data, fs, windowSec, invert, color) {
             const dpr = window.devicePixelRatio || 1
-            const w = Math.round(ecgCanvas.clientWidth * dpr)
-            const h = Math.round(ecgCanvas.clientHeight * dpr)
-            if (ecgCanvas.width !== w || ecgCanvas.height !== h) {
-                ecgCanvas.width = w
-                ecgCanvas.height = h
+            const w = Math.round(canvas.clientWidth * dpr)
+            const h = Math.round(canvas.clientHeight * dpr)
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w
+                canvas.height = h
             }
-            const ctx = ecgCanvas.getContext('2d')
+            const ctx = canvas.getContext('2d')
             ctx.clearRect(0, 0, w, h)
 
             // 1 s grid
-            const nWin = ECG_FS * ECG_WINDOW_SEC
+            const nWin = Math.round(fs * windowSec)
             const stepX = w / (nWin - 1)
             ctx.strokeStyle = '#eee'
             ctx.lineWidth = 1
-            for (let s = 1; s < ECG_WINDOW_SEC; s++) {
-                const x = Math.round(s * ECG_FS * stepX) + 0.5
+            for (let s = 1; s < windowSec; s++) {
+                const x = Math.round(s * fs * stepX) + 0.5
                 ctx.beginPath()
                 ctx.moveTo(x, 0)
                 ctx.lineTo(x, h)
                 ctx.stroke()
             }
 
-            const data = filterECGIn.checked ? ecg.filtered : ecg.raw
             const start = Math.max(0, data.length - nWin)
             const n = data.length - start
             if (n < 2) return
 
-            const sign = invertECGIn.checked ? -1 : 1
+            const sign = invert ? -1 : 1
             let min = Infinity
             let max = -Infinity
             for (let i = start; i < data.length; i++) {
@@ -691,7 +938,7 @@
             const pad = 8 * dpr
             const scaleY = (h - 2 * pad) / (max - min)
 
-            ctx.strokeStyle = '#d32f2f'
+            ctx.strokeStyle = color
             ctx.lineWidth = 1.5 * dpr
             ctx.beginPath()
             for (let i = 0; i < n; i++) {
@@ -730,6 +977,7 @@
                 return
             }
             const durationSec = ecgDurationIn.value ? parseInt(ecgDurationIn.value, 10) : undefined
+            ECG_FS = device.constructor.ECG_SAMPLE_RATE || JStyle2025.ECG_SAMPLE_RATE
             resetECG()
             startECGBtn.disabled = true
             ecgStatusText.textContent = 'Starting…'
@@ -754,7 +1002,7 @@
                             endECG('Measurement completed by the watch (' + (ecg.raw.length / ECG_FS).toFixed(1) + ' s of ECG)')
                         }
                     },
-                    onEnd: () => endECG('Measurement ended by the watch')
+                    onEnd: () => endECG('Measurement ended by the device (' + (ecg.raw.length / ECG_FS).toFixed(1) + ' s of ECG)')
                 })
                 ecgStreaming = true
                 stopECGBtn.disabled = false
@@ -783,8 +1031,126 @@
 
 
 
+        // ---------------- Live PPG ----------------
+
+        const startPPGBtn = document.getElementById('startPPGBtn')
+        const stopPPGBtn = document.getElementById('stopPPGBtn')
+        const ppgDurationIn = document.getElementById('ppgDurationIn')
+        const filterPPGIn = document.getElementById('filterPPGIn')
+        const invertPPGIn = document.getElementById('invertPPGIn')
+        const ppgStatusText = document.getElementById('ppgStatusText')
+        const ppgInfoText = document.getElementById('ppgInfoText')
+        const ppgCanvas = document.getElementById('ppgCanvas')
+
+        const PPG_WINDOW_SEC = 10
+        const PPG_LOWPASS_HZ = 5
+        // sampling rate of the connected device's driver, set when the PPG starts
+        let PPG_FS = 50
+        let ppgStreaming = false
+        let ppgStart = 0
+        let ppgAnimationId = null
+        let ppg = null
+
+        function resetPPG () {
+            ppg = {
+                raw: [], // samples as sent by the bracelet
+                filtered: [], // display only
+                filter: makeDisplayFilter(PPG_LOWPASS_HZ, PPG_FS),
+                packets: 0,
+                rate: 0,
+                firstPacket: null, // { t, n } to average the rate over the whole recording
+                lastPacketT: 0
+            }
+        }
+        resetPPG()
+
+        function addPPGSamples (samples) {
+            const t = performance.now() - ppgStart
+            if (!ppg.firstPacket) ppg.firstPacket = { t, n: samples.length }
+            ppg.lastPacketT = t
+            ppg.packets++
+            for (const x of samples) {
+                ppg.raw.push(x)
+                ppg.filtered.push(ppg.filter(x))
+            }
+            collectedData.ppg.push(...samples)
+        }
+
+        function updatePPGInfo () {
+            if (ppg.firstPacket && ppg.lastPacketT - ppg.firstPacket.t >= 1000) {
+                ppg.rate = (ppg.raw.length - ppg.firstPacket.n) * 1000 / (ppg.lastPacketT - ppg.firstPacket.t)
+            }
+            const elapsed = ppgStreaming ? ' · ' + ((performance.now() - ppgStart) / 1000).toFixed(0) + ' s elapsed' : ''
+            ppgInfoText.textContent = ppg.raw.length + ' samples in ' + ppg.packets + ' packets (' +
+                (ppg.raw.length / PPG_FS).toFixed(1) + ' s at ' + PPG_FS + ' Hz) · measured ' + ppg.rate.toFixed(1) + ' Hz (average)' + elapsed
+        }
+
+        function drawPPG () {
+            drawTrace(ppgCanvas, filterPPGIn.checked ? ppg.filtered : ppg.raw, PPG_FS, PPG_WINDOW_SEC, invertPPGIn.checked, '#1565c0')
+        }
+
+        function ppgRenderLoop () {
+            updatePPGInfo()
+            drawPPG()
+            if (ppgStreaming) ppgAnimationId = requestAnimationFrame(ppgRenderLoop)
+        }
+
+        function endPPG (message) {
+            ppgStreaming = false
+            if (ppgAnimationId) cancelAnimationFrame(ppgAnimationId)
+            ppgAnimationId = null
+            startPPGBtn.disabled = false
+            ppgDurationIn.disabled = false
+            stopPPGBtn.disabled = true
+            ppgStatusText.textContent = message
+            ppgRenderLoop() // final draw
+        }
+
+        startPPGBtn.addEventListener('click', async () => {
+            if (!device) {
+                ppgStatusText.textContent = 'Connect to a device first'
+                return
+            }
+            const durationSec = ppgDurationIn.value ? parseInt(ppgDurationIn.value, 10) : undefined
+            PPG_FS = device.constructor.PPG_SAMPLE_RATE || 50
+            resetPPG()
+            startPPGBtn.disabled = true
+            ppgDurationIn.disabled = true
+            ppgStatusText.textContent = 'Starting…'
+            ppgStart = performance.now()
+            collectedData = { ppg: [] }
+
+            try {
+                // set before the start: packets can arrive before the start command resolves
+                ppgStreaming = true
+                ppgRenderLoop()
+                await device.startPPGStream({
+                    durationSec,
+                    onPPG: addPPGSamples,
+                    onEnd: () => endPPG('Ended (duration elapsed, ' + ppg.raw.length + ' samples)')
+                })
+                stopPPGBtn.disabled = false
+                ppgStatusText.textContent = 'Streaming'
+            } catch (err) {
+                console.error(err)
+                endPPG('Error: ' + (err && err.message ? err.message : 'could not start the PPG'))
+            }
+        })
+
+        stopPPGBtn.addEventListener('click', async () => {
+            stopPPGBtn.disabled = true
+            await device.stopPPGStream()
+            endPPG('Stopped')
+        })
+
+        // redraw when the display options change after the measurement
+        filterPPGIn.addEventListener('change', () => { if (!ppgStreaming) drawPPG() })
+        invertPPGIn.addEventListener('change', () => { if (!ppgStreaming) drawPPG() })
+
+
         window.addEventListener('beforeunload', () => {
             if (ecgStreaming && device) device.stopECGStream()
+            if (ppgStreaming && device) device.stopPPGStream()
             if (measureType && device) device.stopMeasurement(measureType)
         })
 

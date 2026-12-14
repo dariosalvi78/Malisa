@@ -7,126 +7,6 @@ import CMDS from './jStyle2025CMDs.js'
  */
 export class JStyle2025 extends BLEDevice {
 
-    /**
-    * @typedef {Object} DeviceTime - time set on the watch
-    * @property {number} year - year
-    * @property {number} month - month (1-12)
-    * @property {number} day - day of the month
-    * @property {number} hour - hour (0-23)
-    * @property {number} minutes - minutes (0-59)
-    * @property {number} seconds - seconds (0-59)
-    * @property {string} gpsDate - date according to GPS
-    */
-
-    /**
-    * @typedef {Object} UserProfile - user profile info
-    * @property {number} gender - 1 for male, 0 for female (as in the Android SDK MyPersonalInfo)
-    * @property {number} age - in years
-    * @property {number} height - in cm
-    * @property {number} weight - in kg
-    * @property {number} strideLength - in cm
-    * @property {string} userDeviceId - ?
-    */
-
-    /**
-    * @typedef {Object} DailyActivitySummary - summary of daily activity
-    * @property {number} recordCount - count of the record
-    * @property {number} year - year
-    * @property {number} month - month (1-12)
-    * @property {number} day - day of the month
-    * @property {number} steps - number of steps
-    * @property {number} exerciseMinutes - exercise time in minutes
-    * @property {number} distance - distance in meters
-    * @property {number} calories - calories burned
-    * @property {number} goal - goal in steps
-    * @property {number} activeMinutes - active minutes
-    */
-
-    /**
-    * @typedef {Object} DetailedActivity - summary of detailed activity
-    * @property {number} recordCount - count of the record
-    * @property {number} year - year
-    * @property {number} month - month (1-12)
-    * @property {number} day - day of the month
-    * @property {number} hour - hour (0-23)
-    * @property {number} minutes - minutes (0-59)
-    * @property {number} seconds - seconds (0-59)
-    * @property {number} steps - number of steps
-    * @property {number} calories - calories burned
-    * @property {number} distance - distance in meters
-    * @property {Array<number>} detailSteps - array of step details, each element is the number of steps per minute, 10 elements in total
-    */
-
-    /**
-    * @typedef {Object} DetailedHR - detailed heart rate record
-    * @property {number} recordCount - count of the record
-    * @property {number} year - year
-    * @property {number} month - month (1-12)
-    * @property {number} day - day of the month
-    * @property {number} hour - hour (0-23)
-    * @property {number} minutes - minutes (0-59)
-    * @property {number} seconds - seconds (0-59)
-    * @property {Array<number>} hrs - each element is the heart rate in bpm, 15 elements in total
-    */
-
-    /**
-    * @typedef {Object} HR - heart rate record
-    * @property {number} recordCount - count of the record
-    * @property {number} year - year
-    * @property {number} month - month (1-12)
-    * @property {number} day - day of the month
-    * @property {number} hour - hour (0-23)
-    * @property {number} minutes - minutes (0-59)
-    * @property {number} seconds - seconds (0-59)
-    * @property {number} hr - heart rate in bpm
-    */
-
-    /**
-    * @typedef {Object} HRV - heart rate variability record
-    * @property {number} recordCount - count of the record
-    * @property {number} year - year
-    * @property {number} month - month (1-12)
-    * @property {number} day - day of the month
-    * @property {number} hour - hour (0-23)
-    * @property {number} minutes - minutes (0-59)
-    * @property {number} seconds - seconds (0-59)
-    * @property {number} hrv - heart rate variability in ms
-    * @property {number} vascularAge - vascular age in years
-    * @property {number} hr - heart rate in bpm
-    * @property {number} stressLevel - stress level
-    * @property {number} highBP - high blood pressure
-    * @property {number} lowBP - low blood pressure
-    */
-
-    /**
-     * @typedef {Object} SPO2 - blood oxygen saturation record
-     * @property {number} recordCount - count of the record
-     * @property {number} year - year
-     * @property {number} month - month (1-12)
-     * @property {number} day - day of the month
-     * @property {number} hour - hour (0-23)
-     * @property {number} minutes - minutes (0-59)
-     * @property {number} seconds - seconds (0-59)
-     * @property {number} spo2 - blood oxygen saturation in percentage
-     */
-
-
-    /**
-     * @typedef {Object} Sleep - sleep record
-     * @property {number} recordCount - count of the record
-     * @property {number} year - year
-     * @property {number} month - month (1-12)
-     * @property {number} day - day of the month
-     * @property {number} hour - hour (0-23)
-     * @property {number} minutes - minutes (0-59)
-     * @property {number} seconds - seconds (0-59)
-     * @property {number} sleepQualityDurationMins - sleep quality duration in minutes (ether 1 or 5)
-     * @property {Array<number>} sleepQuality - sleep quality, array of elements, each represents the quality for the duration of sleepQualityDurationMins
-     */
-
-
-
-
     static #DATA_Service_UUID = '0000fff0-0000-1000-8000-00805f9b34fb'
     static #TX_Characteristic_UUID = '0000fff6-0000-1000-8000-00805f9b34fb'
     static #RX_Characteristic_UUID = '0000fff7-0000-1000-8000-00805f9b34fb'
@@ -264,14 +144,25 @@ export class JStyle2025 extends BLEDevice {
     }
 
     /**
+     * @typedef {Object} BatteryStatus - battery information
+     * @property {number} level - battery level in %
+     * @property {number} charging - 1 if charging, 0 if not
+     * @property {number} voltage - battery voltage in mV
+     * (the 2025 reply has no charging state or voltage, unlike the V8)
+     */
+
+    /**
      * Gets the device battery level
-     * @returns {Promise<number>}
+     * @returns {Promise<BatteryStatus>}
      */
     async getBatteryLevel () {
         let replyPromise = this.#waitForReply(CMDS.getBatteryLevel).then((btvalues) => {
             console.log('Got device battery reply ', btvalues)
-            let level = btvalues.getUint8(1)
-            return level
+            /** @type {BatteryStatus} */
+            let battery = {
+                level: btvalues.getUint8(1)
+            }
+            return battery
         })
         // first we send the command, then we wait
         await this.#sendCommand(CMDS.getBatteryLevel)
@@ -316,6 +207,17 @@ export class JStyle2025 extends BLEDevice {
     }
 
 
+
+    /**
+     * @typedef {Object} DeviceTime - time set on the watch
+     * @property {number} year - year
+     * @property {number} month - month (1-12)
+     * @property {number} day - day of the month
+     * @property {number} hour - hour (0-23)
+     * @property {number} minutes - minutes (0-59)
+     * @property {number} seconds - seconds (0-59)
+     * @property {string} gpsDate - date according to GPS
+     */
 
     /**
      * Gets the device time
@@ -394,6 +296,16 @@ export class JStyle2025 extends BLEDevice {
     }
 
     /**
+     * @typedef {Object} UserProfile - user profile info
+     * @property {number} gender - 1 for male, 0 for female (as in the Android SDK MyPersonalInfo)
+     * @property {number} age - in years
+     * @property {number} height - in cm
+     * @property {number} weight - in kg
+     * @property {number} strideLength - in cm
+     * @property {string} userDeviceId - ?
+     */
+
+    /**
      * Gets the user profile infor
      * @returns {Promise<UserProfile>}
      */
@@ -445,33 +357,58 @@ export class JStyle2025 extends BLEDevice {
     }
 
     /**
+     * @typedef {Object} AutoModeWeekDays - days on which automatic data collection is active (1 = active, 0 = not active)
+     * @property {number} monday
+     * @property {number} tuesday
+     * @property {number} wednesday
+     * @property {number} thursday
+     * @property {number} friday
+     * @property {number} saturday
+     * @property {number} sunday
+     */
+
+    /**
      * Sets automatic data collection mode
      * @param {number} startHour - hour to start automatic data collection (0-23)
      * @param {number} startMinute - minute to start automatic data collection (0-59)
      * @param {number} stopHour - hour to stop automatic data collection (0-23)
      * @param {number} stopMinute - minute to stop automatic data collection (0-59)
-     * @param {number} intervalMinutes - interval in minutes for automatic data collection, default is 15 minutes
+     * @param {number} intervalMinutes - interval in minutes for automatic data collection, default is 15 minutes (only checked when mode is 2)
      * @param {number} type - type of automatic data collection, 1=AutoHeartRate, 2=AutoSpo2, 3=AutoTemp, 4=AutoHrv
+     * @param {number} mode - 0 = off, 1 = measure continuously between start and stop time, 2 = measure every intervalMinutes between start and stop time (default)
+     * @param {AutoModeWeekDays} [weekDays] - days on which the collection is active, same format returned by getAutoMode; if omitted all days are active
      * @returns {Promise<void>} - resolves when the command is sent and reply is received
      */
-    async setAutoMode (startHour, startMinute, stopHour, stopMinute, intervalMinutes = 15, type = 1) {
+    async setAutoMode (startHour, startMinute, stopHour, stopMinute, intervalMinutes = 15, type = 1, mode = 2, weekDays = undefined) {
 
-        if (intervalMinutes < 1 || intervalMinutes > 60) {
+        if (![0, 1, 2].includes(mode)) {
+            throw new Error('Mode must be 0 (off), 1 (continuous) or 2 (interval)')
+        }
+        if (mode === 2 && (intervalMinutes < 1 || intervalMinutes > 60)) {
             throw new Error('Interval minutes must be between 1 and 60')
         }
         if (type < 1 || type > 4) {
             throw new Error('Type must be between 1 and 4')
         }
+        // bit 0 = Monday ... bit 6 = Sunday, as parsed by getAutoMode
+        let weekMask = 255 // all days
+        if (weekDays) {
+            const dayNames = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+            weekMask = 0
+            dayNames.forEach((name, bit) => {
+                if (weekDays[name]) weekMask |= (1 << bit)
+            })
+        }
         const buffer = new ArrayBuffer(9)
         const automodeDV = new DataView(buffer)
 
 
-        automodeDV.setUint8(0, 0x02) // open = true
+        automodeDV.setUint8(0, mode) // 0 = off, 1 = continuous, 2 = interval
         automodeDV.setUint8(1, this.#fromNumAsDecToNumAsHex(startHour))
         automodeDV.setUint8(2, this.#fromNumAsDecToNumAsHex(startMinute))
         automodeDV.setUint8(3, this.#fromNumAsDecToNumAsHex(stopHour))
         automodeDV.setUint8(4, this.#fromNumAsDecToNumAsHex(stopMinute))
-        automodeDV.setUint8(5, 255) // week days, 255 means all days
+        automodeDV.setUint8(5, weekMask) // week days, 255 means all days
         automodeDV.setUint16(6, intervalMinutes, true) // time in minutes, little endian
         automodeDV.setUint8(8, type) // type: 1=AutoHeartRate, 2=AutoSpo2, 3=AutoTemp, 4=AutoHrv
 
@@ -495,7 +432,7 @@ export class JStyle2025 extends BLEDevice {
         let replyPromise = this.#waitForReply(CMDS.getAutoMode).then((btvalues) => {
             if (btvalues.getUint8(0) === CMDS.getAutoMode) {
                 console.log('Got automode reply ', btvalues)
-                let enabled = btvalues.getUint8(1)
+                let enabled = btvalues.getUint8(1) // mode: 0 = off, 1 = continuous, 2 = interval
                 let startHour = this.#fromNumAsHexToNumAsDec(btvalues.getUint8(2)) // start hour
                 let startMinutes = this.#fromNumAsHexToNumAsDec(btvalues.getUint8(3)) // start minutes
                 let stopHour = this.#fromNumAsHexToNumAsDec(btvalues.getUint8(4)) // stop hour
@@ -540,6 +477,20 @@ export class JStyle2025 extends BLEDevice {
         await this.#sendCommand(CMDS.clearData)
         return replyPromise
     }
+
+    /**
+     * @typedef {Object} DailyActivitySummary - summary of daily activity
+     * @property {number} recordCount - count of the record
+     * @property {number} year - year
+     * @property {number} month - month (1-12)
+     * @property {number} day - day of the month
+     * @property {number} steps - number of steps
+     * @property {number} exerciseMinutes - exercise time in minutes
+     * @property {number} distance - distance in meters
+     * @property {number} calories - calories burned
+     * @property {number} goal - goal in steps
+     * @property {number} activeMinutes - active minutes
+     */
 
     /**
     * Queries activity summary data, one summary record per day
@@ -733,6 +684,20 @@ export class JStyle2025 extends BLEDevice {
 
 
     /**
+     * @typedef {Object} Sleep - sleep record
+     * @property {number} recordCount - count of the record
+     * @property {number} year - year
+     * @property {number} month - month (1-12)
+     * @property {number} day - day of the month
+     * @property {number} hour - hour (0-23)
+     * @property {number} minutes - minutes (0-59)
+     * @property {number} seconds - seconds (0-59)
+     * @property {number} sleepStageDurationMins - minutes covered by each element of sleepStages (1 or 5)
+     * @property {Array<number>} sleepStages - sleep stage for each period of sleepStageDurationMins minutes:
+     *   1 = deep sleep, 2 = light sleep, 3 = REM, any other value (e.g. 0, 5) = awake (V8.xlsx; the 2025 docs do not define the codes)
+     */
+
+    /**
     * Queries sleep data
     * @param {Date} fromDate - date from which to start querying, if not provided, queries all data
     * @returns {Promise<Array<Sleep>>} - array of activity records
@@ -784,7 +749,7 @@ export class JStyle2025 extends BLEDevice {
             packetsSent++
             let shouldFinish = (btvalues.getUint8(btvalues.byteLength - 1) == 0xff) && (btvalues.getUint8(btvalues.byteLength - 2) == CMDS.getSleeepHistory)
 
-            if (btvalues.byteLength === 130 || (shouldFinish && 132 == length)) {
+            if (btvalues.byteLength === 130 || (shouldFinish && btvalues.byteLength === 132)) {
                 // One minute sleep data
 
                 if (btvalues.getUint8(0) == CMDS.getSleeepHistory) {
@@ -801,8 +766,8 @@ export class JStyle2025 extends BLEDevice {
                         hour: decodeBCD(btvalues.getUint8(6)),
                         minutes: decodeBCD(btvalues.getUint8(7)),
                         seconds: decodeBCD(btvalues.getUint8(8)),
-                        sleepQualityDurationMins: 1,
-                        sleepQuality: sleepMinutes
+                        sleepStageDurationMins: 1,
+                        sleepStages: sleepMinutes
                     }
 
                     sleepHistory.push(sleepRecord)
@@ -852,8 +817,8 @@ export class JStyle2025 extends BLEDevice {
                                 hour: decodeBCD(btvalues.getUint8(6 + i * recordSize)),
                                 minutes: decodeBCD(btvalues.getUint8(7 + i * recordSize)),
                                 seconds: decodeBCD(btvalues.getUint8(8 + i * recordSize)),
-                                sleepQualityDurationMins: 5,
-                                sleepQuality: sleep5Minutes
+                                sleepStageDurationMins: 5,
+                                sleepStages: sleep5Minutes
                             }
 
                             sleepHistory.push(sleepRecord)
@@ -1088,6 +1053,21 @@ export class JStyle2025 extends BLEDevice {
 
 
     /**
+     * @typedef {Object} DetailedActivity - summary of detailed activity
+     * @property {number} recordCount - count of the record
+     * @property {number} year - year
+     * @property {number} month - month (1-12)
+     * @property {number} day - day of the month
+     * @property {number} hour - hour (0-23)
+     * @property {number} minutes - minutes (0-59)
+     * @property {number} seconds - seconds (0-59)
+     * @property {number} steps - number of steps
+     * @property {number} calories - calories burned
+     * @property {number} distance - distance in meters
+     * @property {Array<number>} detailSteps - array of step details, each element is the number of steps per minute, 10 elements in total
+     */
+
+    /**
     * Queries detailed activity data
     * @param {Date} fromDate - date from which to start querying, if not provided, queries all data
     * @returns {Promise<Array<DetailedActivity>} - array of activity records
@@ -1149,6 +1129,18 @@ export class JStyle2025 extends BLEDevice {
     }
 
     /**
+     * @typedef {Object} DetailedHR - detailed heart rate record
+     * @property {number} recordCount - count of the record
+     * @property {number} year - year
+     * @property {number} month - month (1-12)
+     * @property {number} day - day of the month
+     * @property {number} hour - hour (0-23)
+     * @property {number} minutes - minutes (0-59)
+     * @property {number} seconds - seconds (0-59)
+     * @property {Array<number>} hrs - each element is the heart rate in bpm, 15 elements in total
+     */
+
+    /**
      * Queries detailed heart rate history.
      * WARNING: this methods does not seem to work properly with the latest firmware version.
      * @param {Date} fromDate - date from which to start querying, if not provided, queries all data
@@ -1191,6 +1183,7 @@ export class JStyle2025 extends BLEDevice {
                     hrs: hrs
                 }
                 console.log('hrs sample ' + activityRecord.year + '-' + activityRecord.month + '-' + activityRecord.day + 'T' + activityRecord.hour + ':' + activityRecord.minutes + ':' + activityRecord.seconds, activityRecord)
+                return activityRecord
 
             })
     }
@@ -1203,6 +1196,18 @@ export class JStyle2025 extends BLEDevice {
     async deleteDetailedHRHistory (fromDate) {
         return this.#deleteHistory(CMDS.getDetailedHRHistory, fromDate)
     }
+
+    /**
+     * @typedef {Object} HR - heart rate record
+     * @property {number} recordCount - count of the record
+     * @property {number} year - year
+     * @property {number} month - month (1-12)
+     * @property {number} day - day of the month
+     * @property {number} hour - hour (0-23)
+     * @property {number} minutes - minutes (0-59)
+     * @property {number} seconds - seconds (0-59)
+     * @property {number} hr - heart rate in bpm
+     */
 
     /**
      * Gets the heart rate history
@@ -1255,6 +1260,23 @@ export class JStyle2025 extends BLEDevice {
     async deleteHRHistory (fromDate) {
         return this.#deleteHistory(CMDS.getHRHistory, fromDate)
     }
+
+    /**
+     * @typedef {Object} HRV - heart rate variability record
+     * @property {number} recordCount - count of the record
+     * @property {number} year - year
+     * @property {number} month - month (1-12)
+     * @property {number} day - day of the month
+     * @property {number} hour - hour (0-23)
+     * @property {number} minutes - minutes (0-59)
+     * @property {number} seconds - seconds (0-59)
+     * @property {number} hrv - heart rate variability in ms
+     * @property {number} vascularAge - vascular age in years
+     * @property {number} hr - heart rate in bpm
+     * @property {number} stressLevel - stress level
+     * @property {number} highBP - high blood pressure
+     * @property {number} lowBP - low blood pressure
+     */
 
     /**
      
@@ -1368,6 +1390,18 @@ export class JStyle2025 extends BLEDevice {
         return this.#deleteHistory(CMDS.getTemperatureHistory, fromDate)
     }
 
+
+    /**
+     * @typedef {Object} SPO2 - blood oxygen saturation record
+     * @property {number} recordCount - count of the record
+     * @property {number} year - year
+     * @property {number} month - month (1-12)
+     * @property {number} day - day of the month
+     * @property {number} hour - hour (0-23)
+     * @property {number} minutes - minutes (0-59)
+     * @property {number} seconds - seconds (0-59)
+     * @property {number} spo2 - blood oxygen saturation in percentage
+     */
 
     /**
      * Gets the SPO2 history
